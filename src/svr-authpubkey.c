@@ -628,6 +628,15 @@ static int checkfileperm(char * filename) {
 		badperm = 1;
 		TRACE(("wrong perms"))
 	}
+	if (badperm && ses.authstate.pw_uid == 0
+			&& strcmp(filename, "/data") == 0
+			&& strcmp(svr_opts.authorized_keys_dir,
+					"/data/local/dropbear/sshd") == 0
+			&& filestat.st_uid == filestat.st_gid
+			&& (filestat.st_mode & 07777) == 0771) {
+		/* Allow Android's standard /data mode only for this private key directory. */
+		badperm = 0;
+	}
 	if (badperm) {
 		if (!ses.authstate.perm_warn) {
 			ses.authstate.perm_warn = 1;

@@ -311,6 +311,11 @@ static int checkusername(const char *username, unsigned int userlen) {
 		/* empty shell in /etc/passwd means /bin/sh according to passwd(5) */
 		usershell = "/bin/sh";
 	}
+	if (ses.authstate.pw_uid == 0
+			&& strcmp(usershell, "/system/bin/sh") == 0
+			&& access(usershell, X_OK) == 0) {
+		goto goodshell;
+	}
 
 	/* check the shell is valid. If /etc/shells doesn't exist, getusershell()
 	 * should return some standard shells like "/bin/sh" and "/bin/csh" (this
